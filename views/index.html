@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CleanDraft — AI Text Cleaner</title>
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --border: #dbdbdb;
+      --text: #1c1e21;
+      --muted: #737373;
+      --blue: #0095f6;
+      --blue-hover: #1877f2;
+      --soft: #f0f2f5;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--blue);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .student-tag {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--soft);
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 22px auto 40px;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .rules-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .checks {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .checks label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 780px) {
+      .split { grid-template-columns: 1fr; }
+    }
+
+    .pane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 270px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.6;
+      resize: vertical;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--blue);
+      background: var(--surface);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-primary:hover { background: var(--blue-hover); }
+    .btn-secondary { background: var(--soft); color: var(--text); }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+    }
+
+    .metric-box {
+      background: var(--soft);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .metric-num {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .metric-lbl {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding-bottom: 28px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="brand">
+        <span class="brand-mark">C</span>
+        <span>CleanDraft</span>
+      </div>
+      <div class="student-tag">Afoghena Glory · Financial Technology · 24AG034832</div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card rules-bar">
+      <div class="checks">
+        <label><input type="checkbox" id="chkDashes" checked /> Remove em/en dashes</label>
+        <label><input type="checkbox" id="chkSlashes" checked /> Remove stray backslashes</label>
+        <label><input type="checkbox" id="chkMarkdown" checked /> Strip Markdown symbols</label>
+        <label><input type="checkbox" id="chkUnicode" checked /> Normalize quotes &amp; spaces</label>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-secondary" id="btnSample">Load Sample</button>
+        <button class="btn btn-primary" id="btnClean">Clean Text</button>
+      </div>
+    </section>
+
+    <section class="split">
+      <div class="card">
+        <div class="pane-head">
+          <span>Original Draft</span>
+          <button class="btn btn-secondary" id="btnClear" style="padding:4px 10px; font-size:12px;">Clear</button>
+        </div>
+        <textarea id="inputText" placeholder="Paste AI-generated text here..."></textarea>
+      </div>
+
+      <div class="card">
+        <div class="pane-head">
+          <span>Cleaned Result</span>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-secondary" id="btnCopy" style="padding:4px 10px; font-size:12px;">Copy</button>
+            <button class="btn btn-secondary" id="btnDownload" style="padding:4px 10px; font-size:12px;">Download .txt</button>
+          </div>
+        </div>
+        <textarea id="outputText" readonly placeholder="Your clean text will appear here..."></textarea>
+      </div>
+    </section>
+
+    <section class="card metrics">
+      <div class="metric-box">
+        <div class="metric-num" id="mTotal">0</div>
+        <div class="metric-lbl">Artifacts Removed</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-num" id="mDashes">0</div>
+        <div class="metric-lbl">Dashes Fixed</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-num" id="mMarkdown">0</div>
+        <div class="metric-lbl">Markdown Stripped</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-num" id="mSlashes">0</div>
+        <div class="metric-lbl">Backslashes Removed</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-num" id="mRetention">100%</div>
+        <div class="metric-lbl">Word Retention</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    CleanDraft · CSC 331 Artificial Intelligence · Afoghena Glory (24AG034832) · Financial Technology
+  </footer>
+
+  <script>
+    const inputText = document.getElementById("inputText");
+    const outputText = document.getElementById("outputText");
+
+    async function runClean() {
+      const text = inputText.value;
+      if (!text.trim()) return;
+      const res = await fetch("/sanitize", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text,
+          strip_dashes: document.getElementById("chkDashes").checked,
+          strip_backslashes: document.getElementById("chkSlashes").checked,
+          strip_markdown: document.getElementById("chkMarkdown").checked,
+          normalize_unicode: document.getElementById("chkUnicode").checked,
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        outputText.value = data.cleaned_text;
+        document.getElementById("mTotal").textContent = data.total_removed;
+        document.getElementById("mDashes").textContent = data.counts.dashes;
+        document.getElementById("mMarkdown").textContent = data.counts.markdown;
+        document.getElementById("mSlashes").textContent = data.counts.backslashes;
+        document.getElementById("mRetention").textContent = `${data.word_retention_pct}%`;
+      }
+    }
+
+    document.getElementById("btnClean").addEventListener("click", runClean);
+    document.getElementById("btnSample").addEventListener("click", () => {
+      inputText.value =
+        "### Overview\n**Financial technology** — when designed well — makes payments faster\\! Avoid \\\\ formatting clutter and “curly quotes” in real-time reports.";
+      runClean();
+    });
+    document.getElementById("btnClear").addEventListener("click", () => {
+      inputText.value = "";
+      outputText.value = "";
+    });
+    document.getElementById("btnCopy").addEventListener("click", (e) => {
+      if (!outputText.value) return;
+      navigator.clipboard.writeText(outputText.value);
+      e.target.textContent = "Copied";
+      setTimeout(() => (e.target.textContent = "Copy"), 1200);
+    });
+    document.getElementById("btnDownload").addEventListener("click", () => {
+      if (!outputText.value) return;
+      const blob = new Blob([outputText.value], { type: "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "cleaned-draft.txt";
+      a.click();
+    });
+  </script>
+</body>
+</html>
